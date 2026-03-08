@@ -1,0 +1,1658 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-red: #dc2626;
+      --primary-red-light: #ef4444;
+      --primary-red-dark: #b91c1c;
+      --accent-gold: #fbbf24;
+      --accent-gold-light: #fcd34d;
+      --accent-gold-dark: #f59e0b;
+      --neon-gold: #ffd700;
+      --bg-dark: #0a0e17;
+      --bg-card: rgba(20, 20, 30, 0.95);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.7);
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0a0e17;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(220, 38, 38, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(220, 38, 38, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.1) 0%, transparent 60%);
+      min-height: 100vh;
+      color: var(--text-primary);
+      text-align: center;
+      padding: 0;
+      padding-top: 100px;
+      padding-bottom: 60px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0px, transparent 1px, transparent 2px, rgba(255, 255, 255, 0.02) 3px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0px, transparent 1px, transparent 2px, rgba(255, 255, 255, 0.02) 3px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.3;
+    }
+
+    /* Loading Screen */
+    .geo-loading {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #0a0e17;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+
+    .geo-loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .geo-loading {
+      animation: force-hide 0.5s ease 5s forwards;
+    }
+
+    @keyframes force-hide {
+      to {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    .loader {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(251, 191, 36, 0.3);
+      border-top-color: #fbbf24;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Live Counter (вверху) */
+    .live-counter {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(10, 14, 23, 0.98), rgba(20, 15, 15, 0.98), rgba(10, 14, 23, 0.98));
+      border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+      padding: 10px 20px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      height: 42px;
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      animation: pulse-live 1.5s infinite;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+    }
+
+    @keyframes pulse-live {
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+      }
+      50% {
+        opacity: 0.7;
+        transform: scale(0.85);
+        box-shadow: 0 0 15px rgba(239, 68, 68, 1);
+      }
+    }
+
+    .live-count {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .live-separator {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .winners-hour {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    /* Bonus Alert (над кнопкой) */
+    .cta-wrapper {
+      max-width: 400px;
+      margin: 20px auto;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(251, 191, 36, 0.05));
+      border: 2px solid rgba(251, 191, 36, 0.4);
+      border-radius: 20px;
+      padding: 15px;
+      position: relative;
+    }
+
+    .bonus-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .bonus-icon {
+      font-size: 24px;
+    }
+
+    .bonus-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .bonus-title {
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .bonus-amount {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fbbf24;
+      line-height: 1.1;
+      text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+      white-space: nowrap;
+    }
+
+    .bonus-timer {
+      display: flex;
+      align-items: center;
+      padding: 5px 10px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ef4444;
+      font-family: 'Space Grotesk', monospace;
+    }
+
+    .cta-hint {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(251, 191, 36, 0.9);
+      font-weight: 500;
+      animation: hint-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes hint-pulse {
+      0%,
+      100% {
+        opacity: 0.6;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+
+    /* Winners Ticker */
+    .winners-ticker {
+      position: fixed;
+      top: 42px;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(10, 14, 23, 0.98), rgba(15, 10, 10, 0.98), rgba(10, 14, 23, 0.98));
+      border-bottom: 1px solid rgba(251, 191, 36, 0.15);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 30px rgba(251, 191, 36, 0.05);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      z-index: 998;
+    }
+
+    .winners-track {
+      display: flex;
+      gap: 30px;
+      animation: scroll-left 50s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes scroll-left {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    .winner-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 6px;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.7);
+      transition: all 0.3s ease;
+    }
+
+    .winner-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .winner-dot {
+      width: 6px;
+      height: 6px;
+      background: #fbbf24;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .winner-user {
+      color: rgba(255, 255, 255, 0.5);
+      font-weight: 500;
+    }
+
+    .winner-amount {
+      color: #fbbf24;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+      font-size: 13px;
+    }
+
+    .main-content {
+      padding: 0 20px 60px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+      padding: 0;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      padding: 20px 30px;
+      position: relative;
+    }
+
+    /* Game Preview */
+    .gameplay-preview {
+      margin: 0 auto 40px;
+      max-width: 400px;
+      position: relative;
+    }
+
+    .gameplay-gif {
+      width: 100%;
+      border-radius: 20px;
+      border: 3px solid rgba(251, 191, 36, 0.6);
+      box-shadow:
+        0 0 50px rgba(251, 191, 36, 0.5),
+        0 20px 60px rgba(0, 0, 0, 0.6),
+        inset 0 0 30px rgba(251, 191, 36, 0.1);
+      transition: all 0.4s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .gameplay-gif:hover {
+      transform: translateY(-5px);
+      border-color: rgba(251, 191, 36, 0.9);
+      box-shadow:
+        0 0 70px rgba(251, 191, 36, 0.7),
+        0 25px 70px rgba(0, 0, 0, 0.7);
+    }
+
+    .gameplay-preview::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      left: -20px;
+      right: -20px;
+      bottom: -20px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.25), transparent 70%);
+      border-radius: 30px;
+      z-index: 0;
+      animation: glow-pulse-gold 3s ease-in-out infinite;
+    }
+
+    @keyframes glow-pulse-gold {
+      0%,
+      100% {
+        opacity: 0.5;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.9;
+        transform: scale(1.05);
+      }
+    }
+
+    /* Title */
+    .hero-title {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .game-logo {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 40px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      background: linear-gradient(180deg, #fff 0%, #ffd700 30%, #ffaa00 70%, #ff8800 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0;
+      position: relative;
+      padding: 10px 0;
+    }
+
+    .game-logo::before {
+      content: 'MINESLOT';
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      letter-spacing: inherit;
+      color: #ffd700;
+      filter: blur(20px);
+      opacity: 0.8;
+      z-index: -1;
+      animation: glow-pulse-text 2s ease-in-out infinite;
+    }
+
+    @keyframes glow-pulse-text {
+      0%,
+      100% {
+        opacity: 0.6;
+        filter: blur(20px);
+      }
+      50% {
+        opacity: 1;
+        filter: blur(30px);
+      }
+    }
+
+    @keyframes gradient-flow {
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    /* CTA Button */
+    .cta-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 22px 30px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-size: 28px;
+      font-weight: 900;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      box-shadow:
+        0 0 50px rgba(220, 38, 38, 0.7),
+        0 0 80px rgba(251, 191, 36, 0.3),
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+      animation: button-glow-red 2s ease-in-out infinite;
+    }
+
+    @keyframes button-glow-red {
+      0%,
+      100% {
+        box-shadow:
+          0 0 50px rgba(220, 38, 38, 0.7),
+          0 0 80px rgba(251, 191, 36, 0.3),
+          0 20px 50px rgba(0, 0, 0, 0.5),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+      }
+      50% {
+        box-shadow:
+          0 0 70px rgba(220, 38, 38, 1),
+          0 0 100px rgba(251, 191, 36, 0.5),
+          0 20px 50px rgba(0, 0, 0, 0.5),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    .cta-button:hover {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow:
+        0 0 90px rgba(220, 38, 38, 1),
+        0 0 120px rgba(251, 191, 36, 0.6),
+        0 25px 60px rgba(0, 0, 0, 0.6),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .cta-button:active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
+    .cta-icon {
+      width: 32px;
+      height: 32px;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+      flex-shrink: 0;
+    }
+
+    .cta-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-shine {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      animation: shine 3s infinite;
+    }
+
+    @keyframes shine {
+      0% {
+        left: -100%;
+      }
+      50%,
+      100% {
+        left: 100%;
+      }
+    }
+
+    /* How to Play */
+    .how-to-play-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 300px;
+      margin: 30px auto 0;
+      padding: 14px 24px;
+      background: rgba(251, 191, 36, 0.05);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: rgba(251, 191, 36, 0.9);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .how-to-play-btn:hover {
+      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.3);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .how-to-play-btn.active {
+      border-color: rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .arrow-icon {
+      font-size: 12px;
+      transition: transform 0.3s ease;
+    }
+
+    .how-to-play-btn.active .arrow-icon {
+      transform: rotate(180deg);
+    }
+
+    .how-to-play-panel {
+      max-width: 420px;
+      margin: 20px auto 0;
+      padding: 24px;
+      background: rgba(251, 191, 36, 0.03);
+      border: 1px solid rgba(251, 191, 36, 0.15);
+      border-radius: 16px;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-top: 0;
+      margin-bottom: 0;
+      border-width: 0;
+      transition: max-height 0.35s ease, opacity 0.25s ease, padding 0.25s ease, margin 0.25s ease, border 0.25s ease;
+    }
+
+    .how-to-play-panel.open {
+      max-height: 4000px;
+      overflow: visible;
+      opacity: 1;
+      padding: 24px;
+      margin: 20px auto 0;
+      border-width: 1px;
+    }
+
+    .step {
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .step:last-child {
+      border-bottom: none;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.5;
+      text-align: left;
+      flex: 1;
+    }
+
+    .step-img-wrap {
+      margin-top: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(251, 191, 36, 0.25);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .step-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      vertical-align: top;
+    }
+
+    .step-copy-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-copy-row .step-text {
+      margin-bottom: 0;
+    }
+
+    .copy-name-btn {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .copy-name-btn:hover {
+      background: rgba(251, 191, 36, 0.25);
+      border-color: rgba(251, 191, 36, 0.6);
+    }
+
+    .copy-name-btn.copied {
+      color: #22c55e;
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    /* Telegram CTA Button */
+    .tg-wrapper {
+      margin-top: 35px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .tg-hint {
+      font-size: 14px;
+      color: #fbbf24;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+      animation: hint-pulse 2s ease-in-out infinite;
+      text-align: center;
+    }
+
+    .tg-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      width: 100%;
+      max-width: 100%;
+      padding: 22px 30px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-size: 28px;
+      font-weight: 900;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      background: linear-gradient(135deg, #0088cc, #2AABEE);
+      box-shadow:
+        0 0 40px rgba(42, 171, 238, 0.6),
+        0 0 70px rgba(0, 136, 204, 0.3),
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+      animation: button-glow-tg 2s ease-in-out infinite;
+    }
+
+    @keyframes button-glow-tg {
+      0%, 100% {
+        box-shadow:
+          0 0 40px rgba(42, 171, 238, 0.6),
+          0 0 70px rgba(0, 136, 204, 0.3),
+          0 20px 50px rgba(0, 0, 0, 0.5),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+      }
+      50% {
+        box-shadow:
+          0 0 60px rgba(42, 171, 238, 0.9),
+          0 0 90px rgba(0, 136, 204, 0.5),
+          0 20px 50px rgba(0, 0, 0, 0.5),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    .tg-button:hover {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow:
+        0 0 80px rgba(42, 171, 238, 1),
+        0 0 110px rgba(0, 136, 204, 0.6),
+        0 25px 60px rgba(0, 0, 0, 0.6),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .tg-button:active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
+    .tg-icon {
+      width: 32px;
+      height: 32px;
+      fill: currentColor;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding-top: 85px;
+        padding-bottom: 40px;
+      }
+
+      .live-counter {
+        padding: 8px 12px;
+        font-size: 11px;
+        gap: 12px;
+        height: 38px;
+      }
+
+      .live-dot {
+        width: 6px;
+        height: 6px;
+      }
+
+      .winners-ticker {
+        top: 38px;
+        height: 40px;
+      }
+
+      .winner-item {
+        font-size: 11px;
+        padding: 5px 12px;
+        gap: 6px;
+      }
+
+      .hero-section {
+        padding: 15px 15px;
+      }
+
+      .gameplay-preview {
+        max-width: 300px;
+      }
+
+      .game-logo {
+        font-size: 28px;
+        letter-spacing: 2px;
+      }
+
+      .cta-wrapper {
+        margin: 15px 10px;
+        padding: 12px;
+      }
+
+      .bonus-header {
+        gap: 10px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+      }
+
+      .bonus-icon {
+        font-size: 20px;
+      }
+
+      .bonus-title {
+        font-size: 9px;
+      }
+
+      .bonus-amount {
+        font-size: 18px;
+      }
+
+      .bonus-timer {
+        font-size: 12px;
+        padding: 4px 8px;
+      }
+
+      .cta-hint {
+        font-size: 11px;
+        margin-top: 8px;
+      }
+
+      .cta-button {
+        padding: 18px 24px;
+        font-size: 20px;
+      }
+
+      .cta-icon {
+        width: 26px;
+        height: 26px;
+      }
+
+      .how-to-play-btn {
+        max-width: 100%;
+        padding: 12px 20px;
+        font-size: 14px;
+      }
+
+      .how-to-play-panel {
+        margin: 15px 10px 0;
+        padding: 15px;
+        max-width: 100%;
+      }
+
+      .step {
+        padding: 12px 0;
+      }
+
+      .step-text {
+        font-size: 13px;
+      }
+
+      .step-img-wrap {
+        margin-top: 10px;
+        border-radius: 10px;
+      }
+
+      .tg-button {
+        padding: 18px 24px;
+        font-size: 20px;
+      }
+      .tg-icon {
+        width: 26px;
+        height: 26px;
+      }
+      .tg-hint {
+        font-size: 11px;
+        margin-top: 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="geo-loading" id="geo-loading">
+    <div class="loader"></div>
+  </div>
+
+  <div class="live-counter">
+    <div class="live-indicator">
+      <span class="live-dot"></span>
+      <span class="live-count" id="live-count">2,847</span> <span id="live-text">sedang bermain</span>
+    </div>
+    <span class="live-separator"></span>
+    <div>
+      <span class="winners-hour" id="winners-count">+124</span> <span id="winners-text">menang jam terakhir</span>
+    </div>
+  </div>
+
+  <div class="winners-ticker">
+    <div class="winners-track" id="winners-track">
+      </div>
+  </div>
+
+  <div class="main-content">
+    <script type="text/javascript">
+      (function (m, e, t, r, i, k, a) {
+        m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments) };
+        m[i].l = 1 * new Date();
+        for (var j = 0; j < document.scripts.length; j++) { if (document.scripts[j].src === r) { return; } }
+        k = e.createElement(t), a = e.getElementsByTagName(t)[0], k.async = 1, k.src = r, a.parentNode.insertBefore(k, a)
+      })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=104707394', 'ym');
+
+      ym(104707394, 'init', { ssr: true, webvisor: true, clickmap: true, ecommerce: "dataLayer", accurateTrackBounce: true, trackLinks: true });
+    </script>
+    <noscript>
+      <div><img src="https://mc.yandex.ru/watch/104707394" style="position:absolute; left:-9999px;" alt="" /></div>
+    </noscript>
+    <div class="container">
+      <div class="hero-section">
+
+        <div class="hero-title">
+          <h1 class="game-logo">MINESLOT</h1>
+        </div>
+
+        <div class="gameplay-preview">
+          <img src="image/idr.gif" alt="Mineslot Permainan" class="gameplay-gif" id="gameplay-gif">
+        </div>
+
+        <div class="cta-wrapper">
+          <div class="bonus-header">
+            <div class="bonus-icon">🎁</div>
+            <div class="bonus-info">
+              <div class="bonus-title" id="bonus-title">BONUS SPESIAL</div>
+              <div class="bonus-amount">
+                <span id="bonus-amount">500.000</span> <span id="bonus-currency">IDR</span>
+              </div>
+            </div>
+            <div class="bonus-timer">
+              <span id="timer">05:00</span>
+            </div>
+          </div>
+          <a href="https://click.mytraffgun.com/click?pid=2624&offer_id=742" id="cta-link" target="_blank" class="cta-button">
+            <svg class="cta-icon" viewBox="0 0 24 24" fill="currentColor" width="32" height="32">
+              <path d="M8 5v14l11-7z"></path>
+            </svg>
+            <span class="cta-text" id="cta-text">MAIN SEKARANG</span>
+            <span class="cta-shine"></span>
+          </a>
+          <div class="cta-hint" id="cta-hint">↑ Dapatkan bonus di sini ↑</div>
+        </div>
+
+        <button class="how-to-play-btn" id="how-to-play-btn">
+          <span id="how-to-play-text">Cara Main?</span>
+          <span class="arrow-icon">▼</span>
+        </button>
+
+        <div class="how-to-play-panel" id="how-to-play-panel">
+          <div class="step">
+            <div class="step-header">
+              <div class="step-num">1</div>
+              <div class="step-text">Daftar dan lakukan deposit dengan nominal berapa pun.</div>
+            </div>
+            <div class="step-img-wrap">
+              <img src="image/11.jpg" alt="" class="step-img" loading="eager" width="576" height="704">
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-header">
+              <div class="step-num">2</div>
+              <div class="step-text">Pastikan kamu sudah masuk ke menu Kasino. Kalau belum, ketuk seperti di foto.</div>
+            </div>
+            <div class="step-img-wrap">
+              <img src="image/12.jpg" alt="" class="step-img" loading="eager" width="576" height="433">
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-header">
+              <div class="step-num">3</div>
+              <div class="step-text">Lalu tekan tombol "Cari" seperti yang ditunjukkan.</div>
+            </div>
+            <div class="step-img-wrap">
+              <img src="image/13.jpg" alt="" class="step-img" loading="eager" width="576" height="435">
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-header">
+              <div class="step-num">4</div>
+              <div class="step-copy-row">
+                <div class="step-text">Cari game "Mine Slot" di kolom pencarian.</div>
+                <button type="button" class="copy-name-btn" id="copy-name-btn" title="Salin nama game">Salin
+                  nama</button>
+              </div>
+            </div>
+            <div class="step-img-wrap">
+              <img src="image/14.jpg" alt="" class="step-img" loading="eager" width="576" height="508">
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-header">
+              <div class="step-num">5</div>
+              <div class="step-text">Selamat bermain!</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tg-wrapper">
+          <div class="tg-hint" id="tg-hint">🔥 ПРОМОКОДЫ И СЕКРЕТНЫЕ БОНУСЫ 🔥</div>
+          <a href="https://t.me/vladkaz0" target="_blank" class="tg-button">
+            <svg class="tg-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a58.067 58.067 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.888-.666 3.467-1.51 5.78-2.466 6.939-2.946 3.298-1.366 3.984-1.604 4.428-1.61z"/>
+            </svg>
+            <span class="cta-text" id="tg-text">НАШ TELEGRAM</span>
+            <span class="cta-shine"></span>
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ============================
+    // ЛОКАЛИЗАЦИЯ — 5 вариантов
+    // ============================
+    const LOCALES = {
+      id: {
+        offerKey: '1',
+        defaultLink: 'https://click.mytraffgun.com/click?pid=2624&offer_id=742',
+
+        currency: 'IDR',
+        currencySymbol: 'Rp',
+        locale: 'id-ID',
+        gif: 'image/idr.gif',
+        prizes: { min: 75000, max: 750000, bigMax: 3000000, bonus: 500000 },
+        defaultBonus: '500.000 IDR',
+        liveText: 'sedang bermain',
+        winnersText: 'menang jam terakhir',
+        bonusTitle: 'BONUS SPESIAL',
+        ctaText: 'MAIN SEKARANG',
+        ctaHint: '↑ Dapatkan bonus di sini ↑',
+        howToPlayBtn: 'Cara Main?',
+        copyBtn: 'Salin nama',
+        copiedBtn: 'Tersalin!',
+        steps: [
+          'Daftar dan lakukan deposit dengan nominal berapa pun.',
+          'Pastikan kamu sudah masuk ke menu Kasino. Kalau belum, ketuk seperti di foto.',
+          'Lalu tekan tombol "Cari" seperti yang ditunjukkan.',
+          'Cari game "Mine Slot" di kolom pencarian.',
+          'Selamat bermain!'
+        ],
+        tiktok: {
+          title: 'Buka di Browser',
+          text: 'Untuk membuka game, ketuk <strong>3 titik</strong> di pojok kanan atas dan pilih <strong>"Buka di browser"</strong>',
+          step1: 'Ketuk <strong style="color: #fbbf24;">...</strong> (tiga titik)',
+          step2: 'Pilih "Buka di browser"',
+          step3: 'Nikmati permainan!'
+        }
+      },
+      ru: {
+        offerKey: '2',
+        defaultLink: 'https://fugu-way-three.com/caa129a92',
+
+        currency: 'RUB',
+        currencySymbol: '₽',
+        locale: 'ru-RU',
+        gif: 'image/rub.gif',
+        prizes: { min: 500, max: 5000, bigMax: 25000, bonus: 5000 },
+        defaultBonus: '5 000 ₽',
+        liveText: 'играют сейчас',
+        winnersText: 'выиграли за час',
+        bonusTitle: 'СПЕЦИАЛЬНЫЙ БОНУС',
+        ctaText: 'ИГРАТЬ СЕЙЧАС',
+        ctaHint: '↑ Получите бонус здесь ↑',
+        howToPlayBtn: 'Как играть?',
+        copyBtn: 'Скопировать',
+        copiedBtn: 'Скопировано!',
+        steps: [
+          'Зарегистрируйтесь и сделайте депозит на любую сумму.',
+          'Убедитесь, что вы в разделе Казино. Если нет — нажмите как на фото.',
+          'Затем нажмите кнопку "Поиск" как показано.',
+          'Найдите игру "Mine Slot" в строке поиска.',
+          'Приятной игры!'
+        ],
+        tiktok: {
+          title: 'Откройте в браузере',
+          text: 'Чтобы открыть игру, нажмите <strong>3 точки</strong> в правом верхнем углу и выберите <strong>"Открыть в браузере"</strong>',
+          step1: 'Нажмите <strong style="color: #fbbf24;">...</strong> (три точки)',
+          step2: 'Выберите "Открыть в браузере"',
+          step3: 'Наслаждайтесь игрой!'
+        }
+      },
+      uk: {
+        offerKey: '2',
+        defaultLink: 'https://fugu-way-three.com/caa129a92',
+
+        currency: 'UAH',
+        currencySymbol: '₴',
+        locale: 'uk-UA',
+        gif: 'image/uah.gif',
+        prizes: { min: 200, max: 2000, bigMax: 10000, bonus: 2000 },
+        defaultBonus: '2 000 ₴',
+        liveText: 'грають зараз',
+        winnersText: 'виграли за годину',
+        bonusTitle: 'СПЕЦІАЛЬНИЙ БОНУС',
+        ctaText: 'ГРАТИ ЗАРАЗ',
+        ctaHint: '↑ Отримайте бонус тут ↑',
+        howToPlayBtn: 'Як грати?',
+        copyBtn: 'Скопіювати',
+        copiedBtn: 'Скопійовано!',
+        steps: [
+          'Зареєструйтесь та зробіть депозит на будь-яку суму.',
+          'Переконайтесь, що ви у розділі Казино. Якщо ні — натисніть як на фото.',
+          'Потім натисніть кнопку "Пошук" як показано.',
+          'Знайдіть гру "Mine Slot" у рядку пошуку.',
+          'Приємної гри!'
+        ],
+        tiktok: {
+          title: 'Відкрийте у браузері',
+          text: 'Щоб відкрити гру, натисніть <strong>3 крапки</strong> у правому верхньому куті та оберіть <strong>"Відкрити у браузері"</strong>',
+          step1: 'Натисніть <strong style="color: #fbbf24;">...</strong> (три крапки)',
+          step2: 'Оберіть "Відкрити у браузері"',
+          step3: 'Насолоджуйтесь грою!'
+        }
+      },
+      kk: {
+        offerKey: '2',
+        defaultLink: 'https://fugu-way-three.com/caa129a92',
+
+        currency: 'KZT',
+        currencySymbol: '₸',
+        locale: 'kk-KZ',
+        gif: 'image/kzt.gif',
+        prizes: { min: 2500, max: 25000, bigMax: 125000, bonus: 25000 },
+        defaultBonus: '25 000 ₸',
+        liveText: 'қазір ойнап жатыр',
+        winnersText: 'соңғы сағатта ұтты',
+        bonusTitle: 'АРНАЙЫ БОНУС',
+        ctaText: 'ҚАЗІР ОЙНАУ',
+        ctaHint: '↑ Бонусты мұнда алыңыз ↑',
+        howToPlayBtn: 'Қалай ойнау керек?',
+        copyBtn: 'Көшіру',
+        copiedBtn: 'Көшірілді!',
+        steps: [
+          'Тіркеліп, кез келген сомаға депозит салыңыз.',
+          'Казино бөліміне кіргеніңізді тексеріңіз. Егер жоқ болса — фотодағыдай басыңыз.',
+          'Содан кейін көрсетілгендей "Іздеу" батырмасын басыңыз.',
+          '"Mine Slot" ойынын іздеу жолағынан табыңыз.',
+          'Ойыныңыз жақсы болсын!'
+        ],
+        tiktok: {
+          title: 'Браузерде ашыңыз',
+          text: 'Ойынды ашу үшін жоғарғы оң жақтағы <strong>3 нүктені</strong> басып, <strong>"Браузерде ашу"</strong> таңдаңыз',
+          step1: '<strong style="color: #fbbf24;">...</strong> (үш нүкте) басыңыз',
+          step2: '"Браузерде ашу" таңдаңыз',
+          step3: 'Ойыннан ләззат алыңыз!'
+        }
+      },
+      en: {
+        offerKey: '3',
+        defaultLink: 'https://lkts.pro/9661',
+
+        currency: 'USD',
+        currencySymbol: '$',
+        locale: 'en-US',
+        gif: 'image/usd.gif',
+        prizes: { min: 5, max: 50, bigMax: 200, bonus: 50 },
+        defaultBonus: '$50',
+        liveText: 'playing now',
+        winnersText: 'won last hour',
+        bonusTitle: 'SPECIAL BONUS',
+        ctaText: 'PLAY NOW',
+        ctaHint: '↑ Get your bonus here ↑',
+        howToPlayBtn: 'How to Play?',
+        copyBtn: 'Copy name',
+        copiedBtn: 'Copied!',
+        steps: [
+          'Register and make a deposit of any amount.',
+          'Make sure you are in the Casino section. If not, tap as shown in the photo.',
+          'Then press the "Search" button as shown.',
+          'Search for "Mine Slot" in the search bar.',
+          'Enjoy playing!'
+        ],
+        tiktok: {
+          title: 'Open in Browser',
+          text: 'To open the game, tap the <strong>3 dots</strong> in the upper right corner and select <strong>"Open in Browser"</strong>',
+          step1: 'Tap <strong style="color: #fbbf24;">...</strong> (three dots)',
+          step2: 'Select "Open in Browser"',
+          step3: 'Enjoy the game!'
+        }
+      },
+      ru_w: {
+        offerKey: '3',
+        defaultLink: 'https://lkts.pro/9661',
+
+        currency: 'USD',
+        currencySymbol: '$',
+        locale: 'ru-RU',
+        gif: 'image/usd.gif',
+        prizes: { min: 5, max: 50, bigMax: 200, bonus: 50 },
+        defaultBonus: '$50',
+        liveText: 'играют сейчас',
+        winnersText: 'выиграли за час',
+        bonusTitle: 'СПЕЦИАЛЬНЫЙ БОНУС',
+        ctaText: 'ИГРАТЬ СЕЙЧАС',
+        ctaHint: '↑ Получите бонус здесь ↑',
+        howToPlayBtn: 'Как играть?',
+        copyBtn: 'Скопировать',
+        copiedBtn: 'Скопировано!',
+        steps: [
+          'Зарегистрируйтесь и сделайте депозит на любую сумму.',
+          'Убедитесь, что вы в разделе Казино. Если нет — нажмите как на фото.',
+          'Затем нажмите кнопку "Поиск" как показано.',
+          'Найдите игру "Mine Slot" в строке поиска.',
+          'Приятной игры!'
+        ],
+        tiktok: {
+          title: 'Откройте в браузере',
+          text: 'Чтобы открыть игру, нажмите <strong>3 точки</strong> в правом верхнем углу и выберите <strong>"Открыть в браузере"</strong>',
+          step1: 'Нажмите <strong style="color: #fbbf24;">...</strong> (три точки)',
+          step2: 'Выберите "Открыть в браузере"',
+          step3: 'Наслаждайтесь игрой!'
+        }
+      }
+    };
+
+    // ============================
+    // ГЕО-ДЕТЕКТ
+    // ============================
+    const CORE_CIS = ['RU', 'UA', 'KZ'];
+    const PERIPHERAL_CIS = ['BY', 'AM', 'GE', 'AZ', 'UZ', 'KG', 'TJ', 'TM', 'MD'];
+    const CIS_COUNTRIES = [...CORE_CIS, ...PERIPHERAL_CIS];
+    const CIS_LANGUAGES = ['ru', 'uk', 'be', 'kk', 'hy', 'ka', 'az', 'uz', 'ky', 'tg'];
+    const INDONESIAN_LANGUAGES = ['id', 'ms'];
+    const INDONESIAN_TIMEZONES = ['Asia/Jakarta', 'Asia/Pontianak', 'Asia/Makassar', 'Asia/Jayapura'];
+    const CORE_CIS_TIMEZONES = [
+      'Europe/Moscow', 'Europe/Kaliningrad', 'Europe/Samara', 'Europe/Volgograd',
+      'Asia/Yekaterinburg', 'Asia/Omsk', 'Asia/Novosibirsk', 'Asia/Krasnoyarsk',
+      'Asia/Irkutsk', 'Asia/Yakutsk', 'Asia/Vladivostok', 'Asia/Magadan', 'Asia/Kamchatka',
+
+      'Europe/Kiev', 'Europe/Kyiv', 'Europe/Zaporozhye', 'Europe/Uzhgorod',
+      'Asia/Almaty', 'Asia/Aqtau', 'Asia/Aqtobe', 'Asia/Atyrau', 'Asia/Oral', 'Asia/Qostanay', 'Asia/Qyzylorda'
+    ];
+    const PERIPHERAL_CIS_TIMEZONES = [
+      'Asia/Yerevan', 'Asia/Tbilisi', 'Asia/Baku',
+      'Asia/Tashkent', 'Asia/Samarkand',
+      'Asia/Bishkek', 'Asia/Dushanbe', 'Asia/Ashgabat',
+      'Europe/Chisinau',
+      'Europe/Minsk'
+    ];
+    const CIS_TIMEZONES = [...CORE_CIS_TIMEZONES, ...PERIPHERAL_CIS_TIMEZONES];
+
+    function getLocaleFromCountry(countryCode) {
+      if (countryCode === 'ID') return null;
+      if (countryCode === 'RU') return 'ru';
+      if (countryCode === 'UA') return 'uk';
+      if (countryCode === 'KZ') return 'kk';
+      if (PERIPHERAL_CIS.includes(countryCode)) {
+        const lang = (navigator.language || navigator.userLanguage || 'en').substring(0, 2).toLowerCase();
+        if (CIS_LANGUAGES.includes(lang)) return 'ru_w';
+        return 'en';
+      }
+      return 'en';
+    }
+
+    function getLocaleFromClient() {
+      const lang = (navigator.language || navigator.userLanguage || 'en').substring(0, 2).toLowerCase();
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+      if (INDONESIAN_LANGUAGES.includes(lang)) return 'id';
+      if (lang === 'uk') return 'uk';
+      if (lang === 'kk') return 'kk';
+
+      if (lang === 'ru' || lang === 'be') {
+        if (CORE_CIS_TIMEZONES.includes(tz)) return 'ru';
+        return 'ru_w';
+      }
+
+      if (CIS_LANGUAGES.includes(lang)) return 'ru_w';
+      if (lang === 'en' && INDONESIAN_TIMEZONES.includes(tz)) return 'id';
+      if (lang === 'en' && CORE_CIS_TIMEZONES.includes(tz)) return 'ru';
+
+      return 'en';
+    }
+
+    async function detectGeo() {
+      try {
+        const ctrl = new AbortController();
+        setTimeout(() => ctrl.abort(), 3000);
+        const response = await fetch('/api/geo', { signal: ctrl.signal });
+        const data = await response.json();
+        const country = data.country;
+
+        if (!country) {
+          return getLocaleFromClient();
+        }
+
+        GEO_COUNTRY = country;
+
+        if (country === 'ID') {
+          return getLocaleFromClient();
+        }
+
+        return getLocaleFromCountry(country);
+      } catch (e) {
+        console.error('Geo detection failed:', e);
+        return getLocaleFromClient();
+      }
+    }
+
+    // ============================
+    // ТЕКУЩАЯ КОНФИГУРАЦИЯ
+    // ============================
+    let CONFIG = null;
+    let offerConfig = null;
+    let GEO_COUNTRY = 'XX';
+
+    async function loadOfferConfig(offerKey) {
+      try {
+        const ctrl = new AbortController();
+        setTimeout(() => ctrl.abort(), 3000);
+        const response = await fetch('/api/offers', { signal: ctrl.signal });
+        const data = await response.json();
+        if (data.offers) {
+          try { localStorage.setItem('offers_cache', JSON.stringify(data.offers)); } catch (x) { }
+          offerConfig = data.offers[offerKey] || null;
+        }
+      } catch (e) {
+        console.error('Failed to load offer, using cache:', e);
+        try {
+          const cached = JSON.parse(localStorage.getItem('offers_cache'));
+          offerConfig = cached ? cached[offerKey] || null : null;
+        } catch (x) {
+          offerConfig = null;
+        }
+      }
+    }
+
+    function trackStat(type) {
+      fetch('/api/stats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type })
+      }).catch(e => console.error('Stats error:', e));
+    }
+
+    function trackGeoVisit() {
+      var type = 'click:' + GEO_COUNTRY;
+      fetch('/api/stats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: type })
+      }).catch(function () { });
+    }
+
+    // ============================
+    // ПРИМЕНЕНИЕ КОНФИГА
+    // ============================
+    function applyConfig() {
+      // GIF
+      document.getElementById('gameplay-gif').src = CONFIG.gif;
+
+      // Тексты топ-бара
+      document.getElementById('live-text').textContent = CONFIG.liveText;
+      document.getElementById('winners-text').textContent = CONFIG.winnersText;
+
+      // Бонус
+      const bonusEl = document.getElementById('bonus-amount');
+      const currencyEl = document.getElementById('bonus-currency');
+      document.getElementById('bonus-title').textContent = CONFIG.bonusTitle;
+
+      if (offerConfig && offerConfig.bonus) {
+        bonusEl.textContent = offerConfig.bonus;
+        currencyEl.textContent = '';
+      } else {
+        bonusEl.textContent = CONFIG.defaultBonus;
+        currencyEl.textContent = '';
+      }
+
+      // CTA кнопка
+      document.getElementById('cta-text').textContent = CONFIG.ctaText;
+      document.getElementById('cta-hint').textContent = CONFIG.ctaHint;
+
+      const ctaLink = document.getElementById('cta-link');
+      if (offerConfig && offerConfig.link && offerConfig.link.trim() !== '') {
+        ctaLink.href = offerConfig.link.trim();
+      } else {
+        ctaLink.href = CONFIG.defaultLink;
+      }
+
+      // How to Play — только для Индонезии
+      if (CONFIG === LOCALES['id']) {
+        document.getElementById('how-to-play-btn').style.display = '';
+        document.getElementById('how-to-play-panel').style.display = '';
+        document.getElementById('how-to-play-text').textContent = CONFIG.howToPlayBtn;
+        document.getElementById('copy-name-btn').textContent = CONFIG.copyBtn;
+        const steps = document.querySelectorAll('.step .step-text');
+        CONFIG.steps.forEach((text, i) => {
+          if (steps[i]) steps[i].textContent = text;
+        });
+      } else {
+        document.getElementById('how-to-play-btn').style.display = 'none';
+        document.getElementById('how-to-play-panel').style.display = 'none';
+      }
+
+      // Тексты для Telegram кнопки
+      const tgLocales = {
+        'id-ID': { hint: '🔥 KODE PROMO & BONUS RAHASIA 🔥', btn: 'GABUNG TELEGRAM' },
+        'ru-RU': { hint: '🔥 ПРОМОКОДЫ И СЕКРЕТНЫЕ БОНУСЫ 🔥', btn: 'НАШ TELEGRAM' },
+        'uk-UA': { hint: '🔥 ПРОМОКОДИ ТА СЕКРЕТНІ БОНУСИ 🔥', btn: 'НАШ TELEGRAM' },
+        'kk-KZ': { hint: '🔥 ПРОМОКОДТАР МЕН ҚҰПИЯ БОНУСТАР 🔥', btn: 'БІЗДІҢ TELEGRAM' },
+        'en-US': { hint: '🔥 PROMO CODES & SECRET BONUSES 🔥', btn: 'JOIN TELEGRAM' }
+      };
+
+      const currentTgText = tgLocales[CONFIG.locale] || tgLocales['en-US'];
+      const tgHintEl = document.getElementById('tg-hint');
+      const tgTextEl = document.getElementById('tg-text');
+      if(tgHintEl && tgTextEl) {
+        tgHintEl.textContent = currentTgText.hint;
+        tgTextEl.textContent = currentTgText.btn;
+      }
+
+      // Генерируем выигрыши
+      generateWinners();
+    }
+
+    // ============================
+    // ГЕНЕРАЦИЯ ВЫИГРЫШЕЙ
+    // ============================
+    function formatNumber(num, locale) {
+      return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(num);
+    }
+
+    function generateWinners() {
+      const track = document.getElementById('winners-track');
+      if (!track) return;
+
+      const winners = [];
+      for (let i = 0; i < 30; i++) {
+        let randomAmount;
+        const chance = Math.random();
+        if (chance < 0.05) {
+          randomAmount = Math.floor(Math.random() * (CONFIG.prizes.bigMax - CONFIG.prizes.max) + CONFIG.prizes.max);
+        } else if (chance < 0.2) {
+          randomAmount = Math.floor(Math.random() * (CONFIG.prizes.max - CONFIG.prizes.min * 5) + CONFIG.prizes.min * 5);
+        } else {
+          randomAmount = Math.floor(Math.random() * (CONFIG.prizes.max - CONFIG.prizes.min) + CONFIG.prizes.min);
+        }
+        winners.push({
+          user: `${Math.floor(100 + Math.random() * 900)}***`,
+          amount: randomAmount
+        });
+      }
+
+      const winnerHTML = winners.map(winner => {
+        const formattedAmount = formatNumber(winner.amount, CONFIG.locale);
+        return `
+          <div class="winner-item">
+            <span class="winner-dot"></span>
+            <span class="winner-user">ID: ${winner.user}</span>
+            <span class="winner-amount">+${CONFIG.currencySymbol}${formattedAmount}</span>
+          </div>
+        `;
+      }).join('');
+
+      track.innerHTML = winnerHTML + winnerHTML;
+      track.style.animation = 'none';
+      track.offsetHeight;
+      track.style.animation = 'scroll-left 50s linear infinite';
+    }
+
+    // ============================
+    // ТАЙМЕР И АНИМАЦИИ
+    // ============================
+    function startTimer() {
+      let timeLeft = 5 * 60;
+      const timerElement = document.getElementById('timer');
+      function updateTimer() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerElement.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        if (timeLeft <= 0) { timeLeft = 5 * 60; } else { timeLeft--; }
+      }
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    }
+
+    function animateLiveCounter() {
+      const liveCount = document.getElementById('live-count');
+      const winnersCount = document.getElementById('winners-count');
+      setInterval(() => {
+        const currentPlayers = parseInt(liveCount.textContent.replace(/[,\.\s]/g, ''));
+        const change = Math.floor(Math.random() * 30) - 15;
+        const newPlayers = Math.max(2500, Math.min(3500, currentPlayers + change));
+        liveCount.textContent = new Intl.NumberFormat(CONFIG.locale).format(newPlayers);
+      }, 3000);
+      setInterval(() => {
+        const currentWinners = parseInt(winnersCount.textContent.replace(/[+,\.\s]/g, ''));
+        const change = Math.floor(Math.random() * 10) - 5;
+        const newWinners = Math.max(100, Math.min(200, currentWinners + change));
+        winnersCount.textContent = '+' + newWinners;
+      }, 5000);
+    }
+
+    // ============================
+    // ТИКТОК ДЕТЕКТ
+    // ============================
+    function isTikTokBrowser() {
+      const ua = navigator.userAgent || navigator.vendor || window.opera;
+      return /TikTok|musical_ly|BytedanceWebview/i.test(ua);
+    }
+
+    function showTikTokWarning(locale) {
+      const t = locale.tiktok;
+      document.body.innerHTML = `
+        <style>
+          @keyframes bounce-arrow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+          @keyframes pulse-glow { 0%, 100% { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.8)); } 50% { filter: drop-shadow(0 0 20px rgba(251, 191, 36, 1)); } }
+          .arrow-pointer { position: fixed; top: 12px; right: 5px; z-index: 9999; animation: bounce-arrow 0.8s ease-in-out infinite, pulse-glow 1.5s ease-in-out infinite; }
+        </style>
+        <div class="arrow-pointer">
+          <svg width="40" height="50" viewBox="0 0 40 50" fill="none">
+            <path d="M20 45L20 10M20 10L8 22M20 10L32 22" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div style="min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 15px 20px; background: linear-gradient(140deg, #0b1018 0%, #151d2d 50%, #101726 100%);">
+          <div style="max-width: 500px; width: 100%; padding: 40px 30px; background: rgba(17, 24, 39, 0.9); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 28px; box-shadow: 0 24px 44px rgba(8, 11, 20, 0.6); backdrop-filter: blur(22px); text-align: center;">
+            <div style="font-size: 64px; margin-bottom: 20px;">⚠️</div>
+            <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: #f8fafc; margin-bottom: 20px;">${t.title}</h1>
+            <p style="font-size: 18px; color: rgba(248, 250, 252, 0.8); line-height: 1.6; margin-bottom: 30px;">${t.text}</p>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+              <div style="display: flex; align-items: center; gap: 15px; padding: 15px 20px; background: linear-gradient(135deg, rgba(220, 38, 38, 0.1), rgba(220, 38, 38, 0.05)); border: 1px solid rgba(220, 38, 38, 0.3); border-radius: 15px; text-align: left;">
+                <div style="width: 35px; height: 35px; background: linear-gradient(135deg, #dc2626, #b91c1c); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: white;">1</div>
+                <div style="font-size: 16px; color: rgba(248, 250, 252, 0.9);">${t.step1}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 15px; padding: 15px 20px; background: linear-gradient(135deg, rgba(220, 38, 38, 0.1), rgba(220, 38, 38, 0.05)); border: 1px solid rgba(220, 38, 38, 0.3); border-radius: 15px; text-align: left;">
+                <div style="width: 35px; height: 35px; background: linear-gradient(135deg, #dc2626, #b91c1c); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: white;">2</div>
+                <div style="font-size: 16px; color: rgba(248, 250, 252, 0.9);">${t.step2}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 15px; padding: 15px 20px; background: linear-gradient(135deg, rgba(220, 38, 38, 0.1), rgba(220, 38, 38, 0.05)); border: 1px solid rgba(220, 38, 38, 0.3); border-radius: 15px; text-align: left;">
+                <div style="width: 35px; height: 35px; background: linear-gradient(135deg, #dc2626, #b91c1c); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: white;">3</div>
+                <div style="font-size: 16px; color: rgba(248, 250, 252, 0.9);">${t.step3}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================
+    // ИНИЦИАЛИЗАЦИЯ
+    // ============================
+    window.addEventListener('DOMContentLoaded', async () => {
+      // 1. Определяем гео
+      const geoLocale = await detectGeo();
+      CONFIG = LOCALES[geoLocale] || LOCALES['en'];
+
+      // 2. TikTok-детект (с правильным языком)
+      if (isTikTokBrowser()) {
+        trackStat('tiktok');
+        trackGeoVisit();
+        showTikTokWarning(CONFIG);
+        return;
+      }
+
+      // 3. Трекинг
+      trackStat('landing');
+      trackGeoVisit();
+
+      // 4. Загрузка оффера + отрисовка
+      try {
+        await loadOfferConfig(CONFIG.offerKey);
+        applyConfig();
+      } catch (e) {
+        console.error('Init error, showing page with defaults:', e);
+        var ctaFallback = document.getElementById('cta-link');
+        if (ctaFallback) ctaFallback.href = CONFIG.defaultLink;
+      }
+
+      // 5. Скрываем loading
+      setTimeout(() => {
+        document.getElementById('geo-loading').classList.add('hidden');
+      }, 300);
+
+      // 6. Запускаем таймер и анимации
+      try { startTimer(); } catch (e) { }
+      try { animateLiveCounter(); } catch (e) { }
+
+      // 7. How to Play toggle
+      document.getElementById('how-to-play-btn').addEventListener('click', function () {
+        const panel = document.getElementById('how-to-play-panel');
+        this.classList.toggle('active');
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) {
+          panel.querySelectorAll('.step-img').forEach(function (img) {
+            var src = img.getAttribute('src');
+            if (src) { img.src = src; }
+          });
+        }
+      });
+
+      // 8. Copy game name
+      document.getElementById('copy-name-btn').addEventListener('click', function () {
+        const name = 'Mine Slot';
+        navigator.clipboard.writeText(name).then(() => {
+          const btn = this;
+          btn.textContent = CONFIG.copiedBtn;
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = CONFIG.copyBtn;
+            btn.classList.remove('copied');
+          }, 1500);
+        });
+      });
+    });
+  </script>
+</body></html> 
